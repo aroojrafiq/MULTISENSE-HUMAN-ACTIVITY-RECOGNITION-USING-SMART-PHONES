@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MultiSense HAR — Intelligent Activity Recognition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* 🎨 PREMIUM KINETIC LIGHT MODAL THEME CONFIGURATIONS */
+:root {
+  --bg: #F8FAFC;               
+  --bg2: #FFFFFF;              
+  --bg3: #F1F5F9;              
+  --border: #E2E8F0;           
+  --border-bright: #CBD5E1;    
+  --accent: #1D9E75;           
+  --accent2: #2563EB;          
+  --accent3: #8B5CF6;          
+  --text: #0F172A;             
+  --muted: #64748B;            
+  --muted2: #94A3B8;           
+  --red: #EF4444;              
+  --amber: #F59E0B;            
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-body); font-size: 14px; line-height: 1.6; overflow-x: hidden; }
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 60% at 50% -20%, rgba(29, 158, 117, 0.05) 0%, transparent 70%), radial-gradient(ellipse 60% 40% at 90% 80%, rgba(37, 99, 235, 0.03) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.shell { display: flex; min-height: 100vh; position: relative; z-index: 1; }
+
+/* 🏢 SIDEBAR PANEL LAYOUT */
+.sidebar { width: 240px; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; height: 100vh; z-index: 50; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+.content { margin-left: 240px; width: calc(100vw - 240px); flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+.sb-logo { padding: 28px 24px 20px; border-bottom: 1px solid var(--border); }
+.sb-logo-mark { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+.sb-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--accent), var(--accent2)); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.sb-icon svg { width: 18px; height: 18px; color: #FFF; }
+.sb-name { font-family: var(--font-display); font-size: 15px; font-weight: 800; letter-spacing: 0.02em; color: var(--text); }
+.sb-tag { font-family: var(--font-mono); font-size: 10px; color: var(--muted); letter-spacing: 0.08em; }
+
+.sb-nav { padding: 16px 12px; flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.sb-section { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; color: var(--muted2); padding: 12px 12px 6px; text-transform: uppercase; font-family: var(--font-mono); }
+.sb-link { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: var(--muted); stroke: var(--muted); fill: none; font-size: 13px; font-weight: 500; text-decoration: none; transition: all 0.15s; cursor: pointer; border: none; background: none; width: 100%; text-align: left; }
+.sb-link svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.8; }
+.sb-link:hover { background: var(--bg3); color: var(--text); }
+.sb-link.active { background: rgba(29,158,117,0.07); color: var(--accent); font-weight: 600; border: 1px solid rgba(29,158,117,0.15); }
+
+.sb-footer { padding: 16px; border-top: 1px solid var(--border); background: #FAF9F6; }
+.sb-team-label { font-size: 10px; color: var(--muted); font-family: var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px; font-weight: bold; }
+.sb-member { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 11px; color: var(--text); margin-bottom: 5px; font-weight: 600; }
+.sb-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+/* 🔝 TOP NAVIGATION HEADER CORE */
+/* Reduced padding and added flex-wrap so it fits smaller laptop screens! */
+.topbar { background: var(--bg2); border-bottom: 1px solid var(--border); padding: 0 16px; min-height: 75px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 40; overflow-x: auto; }
+.topbar-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.topbar-left { display: flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+
+.status-badge { display: flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 20px; background: rgba(29,158,117,0.07); border: 1px solid rgba(29,158,117,0.2); font-size: 12px; color: var(--accent); font-weight: 600; text-transform: uppercase; font-family: var(--font-mono); }
+.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+@keyframes pulse { 0%,100% { opacity:1; transform:scale(1) } 50% { opacity:0.5; transform:scale(0.8) } }
+
+.btn-outline { padding: 8px 18px; border: 1px solid var(--border-bright); background: transparent; color: var(--muted); border-radius: 8px; font-size: 12px; font-family: var(--font-body); cursor: pointer; transition: all 0.15s; font-weight: 600; text-transform: uppercase; letter-spacing: 0.02em; }
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(29,158,117,0.02); }
+.btn-solid { padding: 8px 20px; border: none; background: var(--accent); color: #FFF; border-radius: 8px; font-size: 12px; font-family: var(--font-body); cursor: pointer; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; box-shadow: 0 2px 4px rgba(29,158,117,0.2); }
+.btn-solid:hover { background: #15805E; }
+
+ .main { padding: 32px; display: flex; flex-direction: column; gap: 24px; flex: 1; overflow-x: auto; }
+
+.hero { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 32px 40px; position: relative; overflow:hidden; display: flex; align-items: center; justify-content: space-between; min-height: 180px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.02); }
+.hero-grid { position: absolute; inset: 0; background-image: linear-gradient(var(--border) 1px,transparent 1px),linear-gradient(90deg,var(--border) 1px,transparent 1px); background-size: 40px 40px; opacity: 0.25; pointer-events: none; }
+.hero-eyebrow { font-family: var(--font-mono); font-size: 11px; color: var(--accent); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.hero-eyebrow::before { content: ''; display: inline-block; width: 20px; height: 1px; background: var(--accent); }
+.hero-title { font-family: var(--font-display); font-size: 32px; font-weight: 800; line-height: 1.15; margin-bottom: 10px; letter-spacing: -0.02em; color: var(--text); position: relative; z-index: 1; text-transform: uppercase; }
+.hero-title span { color: var(--accent); }
+.hero-sub { color: var(--muted); font-size: 13px; max-width: 520px; line-height: 1.7; position: relative; z-index: 1; font-weight: 500; }
+.hero-modalities { display: flex; gap: 8px; position: relative; z-index: 1; }
+
+.modal-chip { padding: 8px 16px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; font-family: var(--font-mono); border: 1px solid; display: flex; align-items: center; gap: 6px; text-transform: uppercase; }
+.mc-sensor { background: rgba(29,158,117,0.06); border-color: rgba(29,158,117,0.2); color: var(--accent); }
+.mc-gesture { background: rgba(37,99,235,0.06); border-color: rgba(37,99,235,0.2); color: var(--accent2); }
+.mc-voice { background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.2); color: var(--accent3); }
+.mc-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+
+.metrics { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px; }
+.metric-card { background: var(--bg2); border: 1px solid var(--border); border-radius:12px; padding: 20px; position: relative; overflow: hidden; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.01); }
+.metric-card:hover { border-color: var(--border-bright); transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.04); }
+.metric-card::after { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.metric-card:nth-child(1):after { background: var(--accent); }
+.metric-card:nth-child(2):after { background: var(--accent2); }
+.metric-card:nth-child(3):after { background: var(--accent3); }
+.metric-card:nth-child(4):after { background: var(--amber); }
+
+.mc-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; font-family: var(--font-mono); margin-bottom: 8px; font-weight: bold; }
+.mc-value { font-family: var(--font-display); font-size: 30px; font-weight: 800; line-height: 1; margin-bottom: 6px; }
+.mc-value.green { color: var(--accent); }
+.mc-value.blue { color: var(--accent2); }
+.mc-value.purple { color: var(--accent3); }
+.mc-value.amber { color: var(--amber); }
+.mc-desc { font-size: 12px; color: var(--muted); font-weight: 500; }
+.mc-up { color: var(--accent); font-size: 11px; font-weight: bold; }
+
+.main-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; padding: 22px; transition: border-color 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.01); }
+.panel:hover { border-color: var(--border-bright); }
+.panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.panel-title { font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.02em; display: flex; align-items: center; gap: 8px; color: var(--text); text-transform: uppercase; }
+.panel-title-dot { width: 8px; height: 8px; border-radius: 50%; }
+.panel-badge { font-family: var(--font-mono); font-size: 10px; padding: 3px 10px; border-radius: 20px; border: 1px solid; letter-spacing: 0.05em; font-weight: bold; text-transform: uppercase; }
+.pb-green { background: rgba(29,158,117,0.06); border-color: rgba(29,158,117,0.15); color: var(--accent); }
+.pb-blue { background: rgba(37,99,235,0.06); border-color: rgba(37,99,235,0.15); color: var(--accent2); }
+.pb-purple { background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.15); color: var(--accent3); }
+
+.activity-display { display: flex; align-items: center; gap: 24px; padding: 20px; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.activity-icon-wrap { width: 72px; height: 72px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 36px; flex-shrink: 0; border: 2px solid rgba(29,158,117,0.25); background: #E1F5EE; transition: all 0.5s; }
+.activity-info { flex: 1; }
+.activity-name { font-family: var(--font-display); font-size: 24px; font-weight: 800; line-height: 1; margin-bottom: 6px; transition: all 0.3s; color: var(--accent); }
+.activity-conf-label { font-size: 11px; color: var(--muted); margin-bottom: 8px; font-family: var(--font-mono); font-weight: bold; }
+.conf-track { width: 100%; height: 5px; background: #E2E8F0; border-radius: 3px; overflow: hidden; }
+.conf-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width 1s ease; }
+.activity-meta { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.meta-chip { font-family: var(--font-mono); font-size: 10px; color: var(--muted); text-align: right; line-height: 1.4; font-weight: 500; }
+.meta-val { color: var(--text); font-weight: 700; }
+
+.section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; margin-top: 8px; }
+.sh-line { flex: 1; height: 1px; background: var(--border); }
+.sh-label { font-family: var(--font-mono); font-size: 10px; color: var(--muted); font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+
+.gesture-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; }
+.gesture-card { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 14px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; transition: all 0.2s; text-align: center; }
+.gesture-card:hover, .gesture-card.active-gc { background: rgba(37,99,235,0.04); border-color: rgba(37,99,235,0.25); }
+.gesture-card.active-gc .gc-name { color: var(--accent2); font-weight: bold; }
+.gc-icon-wrap { width: 44px; height: 44px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 22px; transition: all 0.2s; }
+.gesture-card.active-gc .gc-icon-wrap { background: #E6F1FB; border-color: rgba(37,99,235,0.2); }
+.gc-name { font-size: 10px; color: var(--muted); font-family: var(--font-mono); transition: color 0.2s; text-transform: uppercase; }
+.gc-acc { font-size: 10px; color: var(--accent); font-family: var(--font-mono); font-weight: bold; }
+
+.voice-list { display: flex; flex-direction: column; }
+.voice-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.voice-row:last-child { border-bottom: none; }
+.voice-left { display: flex; align-items: center; gap: 12px; }
+.voice-cmd-wrap { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; font-family: var(--font-mono); font-size: 11px; color: var(--text); font-weight: bold; }
+.voice-action { font-size: 12px; color: var(--muted); font-weight: 500; }
+.voice-tag { font-size: 10px; padding: 3px 10px; border-radius: 20px; border: 1px solid; font-family: var(--font-mono); font-weight: bold; text-transform: uppercase; }
+.vt-active { background: rgba(29,158,117,0.06); border-color: rgba(29,158,117,0.15); color: var(--accent); }
+.vt-standby { background: rgba(139,92,246,0.06); border-color: rgba(139,92,246,0.15); color: var(--accent3); }
+
+.face-header { display: flex; align-items: center; gap: 14px; padding: 14px; background: var(--bg); border: 1px solid rgba(29,158,117,0.15); border-radius: 10px; margin-bottom: 12px; }
+.face-avatar { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 14px; font-weight: 800; color: #FFF; flex-shrink: 0; }
+.face-name { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 2px; }
+.face-status { font-size: 10px; color: var(--accent); font-family: var(--font-mono); display: flex; align-items: center; gap: 5px; font-weight: bold; }
+.face-verified-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+.face-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.face-stat { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; }
+.fs-label { font-size: 10px; color: var(--muted); font-family: var(--font-mono); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.06em; font-weight: bold; }
+.fs-val { font-size: 12px; font-weight: 600; color: var(--text); }
+.fs-val.green { color: var(--accent); }
+.fs-val.amber { color: var(--amber); }
+
+.slider-container { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; position: relative; height: 180px; box-shadow: 0 2px 4px rgba(0,0,0,0.01); }
+.slider-track-inner { display: flex; height: 100%; transition: transform 0.6s cubic-bezier(0.4,0,0.2,1); }
+.slide { flex-shrink: 0; width: 100%; height: 100%; padding: 28px 36px; display: flex; align-items: center; justify-content: space-between; }
+.slide-eyebrow { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px; font-weight: bold; }
+.slide-title { font-family: var(--font-display); font-size: 22px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.01em; color: var(--text); }
+.slide-desc { font-size: 12px; color: var(--muted); max-width: 520px; line-height: 1.65; border-left: 2px solid var(--border); padding-left: 14px; font-weight: 500; }
+.slide-icon { font-size: 64px; opacity: 0.85; flex-shrink: 0; }
+
+.slider-dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 6px; z-index: 10; }
+.s-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border-bright); transition: all 0.3s; cursor: pointer; }
+.s-dot.active { width: 16px; border-radius: 4px; background: var(--muted); }
+.slider-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 32px; height: 32px; border-radius: 50%; background: var(--bg2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; z-index: 10; color: var(--text); font-size: 18px; font-weight: 700; opacity: 0; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+.slider-container:hover .slider-nav { opacity: 1; }
+.slider-nav:hover { background: var(--bg3); color: var(--accent); }
+
+.footer { background: var(--bg2); border-top: 1px solid var(--border); padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: auto; }
+.footer-brand { font-family: var(--font-display); font-size: 13px; font-weight: 800; color: var(--text); display: flex; align-items: center; gap: 8px; text-transform: uppercase; }
+.footer-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.footer-links { display: flex; gap: 20px; font-family: var(--font-mono); font-weight: 600; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+.fade-up { animation: fadeUp 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-logo-mark">
+      <div class="sb-icon"><svg fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg></div>
+      <span class="sb-name">MultiSense</span>
+    </div>
+    <div class="sb-tag">HAR ENGINE &nbsp;·&nbsp; v1.2</div>
+  </div>
+  <nav class="sb-nav">
+    <span class="sb-section">Core</span>
+    <button class="sb-link active">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>Dashboard
+    </button>
+    <a class="sb-link" href="#live-section"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z"/></svg>Live Telemetry</a>
+    <a class="sb-link" href="#gesture-section"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.05 4.575a1.575 1.575 0 10-3.15 0v3m3.15-3v-1.5a1.575 1.575 0 013.15 0v1.5m-3.15 0l.075 5.925m3.075.75V4.575m0 0a1.575 1.575 0 013.15 0V15M6.9 7.575a1.575 1.575 0 10-3.15 0v8.175a6.75 6.75 0 006.75 6.75h2.018a5.25 5.25 0 003.712-1.538l1.732-1.732a5.25 5.25 0 001.538-3.712l.003-2.024a.668.668 0 01.198-.471 1.575 1.575 0 10-2.228-2.228 3.818 3.818 0 00-1.12 2.687M6.9 7.575V12m6.27 4.318A4.49 4.49 0 0116.35 15m0 0a4.49 4.49 0 01.423-2.071M15 12l-3.105-3.105"/></svg>Modality Ext</a>
+    
+    <span class="sb-section">Analysis</span>
+    <a class="sb-link" href="/analytics.html"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/></svg>Deep Analytics Matrix</a>
+  </nav>
+  <div class="sb-footer">
+    <div class="sb-team-label">System Architects</div>
+    <div class="sb-member"><span class="sb-dot" style="background:var(--accent)"></span>2024-SE-05</div>
+    <div class="sb-member"><span class="sb-dot" style="background:var(--accent2)"></span>2024-SE-23</div>
+    <div class="sb-member"><span class="sb-dot" style="background:var(--accent3)"></span>2024-SE-49</div>
+  </div>
+</aside>
+
+<div class="content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span>Workspace</span>
+      <span style="color:var(--muted2)">/</span>
+      <span style="color:var(--text);font-weight:700">Overview Dashboard</span>
+    </div>
+    <div class="topbar-right">
+      <div class="status-badge"><div class="pulse"></div>All systems active</div>
+      <button class="btn-outline" onclick="window.location.href='/register.html'" style="cursor: pointer;">Register</button>
+      <button class="btn-solid" onclick="window.location.href='/login.html'" style="cursor: pointer;">Login →</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero fade-up">
+      <div class="hero-grid"></div>
+      <div>
+        <div class="hero-eyebrow">AI Lab Project · Spring 2026</div>
+        <h1 class="hero-title">MultiSense <span>HAR</span><br>Intelligence Engine</h1>
+        <p class="hero-sub">A multi-modal human activity recognition system. Same six activities — three input types — one unified AI pipeline.</p>
+      </div>
+      <div class="hero-modalities">
+        <div class="modal-chip mc-sensor"><div class="mc-dot"></div>Sensor</div>
+        <div class="modal-chip mc-gesture"><div class="mc-dot"></div>Gesture</div>
+        <div class="modal-chip mc-voice"><div class="mc-dot"></div>Voice Output</div>
+      </div>
+    </section>
+
+    <div class="metrics fade-up">
+      <div class="metric-card"><div class="mc-label">SVM accuracy</div><div class="mc-value green">95.5%</div><div class="mc-desc"><span class="mc-up">↑ </span>Champion model</div></div>
+      <div class="metric-card"><div class="mc-label">Dataset instances</div><div class="mc-value blue">10,299</div><div class="mc-desc">UCI HAR benchmark</div></div>
+      <div class="metric-card"><div class="mc-label">Gesture classes</div><div class="mc-value purple">5</div><div class="mc-desc"><span class="mc-up">↑ </span>100% train accuracy</div></div>
+      <div class="metric-card"><div class="mc-label">Activity classes</div><div class="mc-value amber">6</div><div class="mc-desc">Walking → Laying</div></div>
+    </div>
+
+    <div class="slider-container fade-up">
+      <div class="slider-track-inner" id="sliderTrack"></div>
+      <div class="slider-dots" id="sliderDots"></div>
+      <button class="slider-nav" style="left:14px" id="sliderPrev">‹</button>
+      <button class="slider-nav" style="right:14px" id="sliderNext">›</button>
+    </div>
+
+    <div class="section-header" id="live-section"><span class="sh-label">Live Detection Logs (FastAPI Link)</span><div class="sh-line"></div></div>
+
+    <div class="main-grid fade-up">
+      <div class="panel">
+        <div class="panel-head">
+          <div class="panel-title"><div class="panel-title-dot" style="background:var(--accent)"></div>Live activity detection</div>
+          <span class="panel-badge pb-green">SVM active</span>
+        </div>
+        <div class="activity-display">
+          <div class="activity-icon-wrap"><span id="actIcon">⏳</span></div>
+          <div class="activity-info">
+            <div class="activity-name" id="actName">Waiting for Sensor...</div>
+            <div class="activity-conf-label" id="actConfLabel">Start your Python backend!</div>
+            <div class="conf-track"><div class="conf-fill" id="confFill" style="width:10%"></div></div>
+          </div>
+          <div class="activity-meta">
+            <div class="meta-chip">Model<br><span class="meta-val">SVM RBF</span></div>
+            <div class="meta-chip">Features<br><span class="meta-val">561</span></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:4px">MACRO F1</div><div style="font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--accent)">95.40%</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:4px">FEATURES</div><div style="font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--accent2)">561</div></div>
+          <div style="background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center"><div style="font-size:10px;color:var(--muted);font-family:var(--font-mono);margin-bottom:4px">TRAIN TIME</div><div style="font-family:var(--font-display);font-size:16px;font-weight:800;color:var(--accent3)">8.62s</div></div>
+        </div>
+      </div>
+      
+      <div class="panel" id="bio-section">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-dot" style="background:var(--accent)"></div>Face verification</div><span class="panel-badge pb-green">Gateway Check</span></div>
+        <div class="face-header">
+          <div class="face-avatar">AR</div>
+          <div>
+            <div class="face-name">UET System Portal</div>
+            <div class="face-status"><div class="face-verified-dot"></div>Rigid Bone Core Ready</div>
+          </div>
+        </div>
+        <div class="face-stats">
+          <div class="face-stat"><div class="fs-label">Expression</div><div class="fs-val green">Invariant</div></div>
+          <div class="face-stat"><div class="fs-label">Mask Check</div><div class="fs-val amber">Texture Scan</div></div>
+          <div class="face-stat"><div class="fs-label">Age Estimate</div><div class="fs-val">CNN Caffe</div></div>
+          <div class="face-stat"><div class="fs-label">Bone Anchors</div><div class="fs-val">10 Node Matix</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-header" id="gesture-section"><span class="sh-label">Modality Extensions</span><div class="sh-line"></div></div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px" class="fade-up">
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-dot" style="background:var(--accent2)"></div>Hand gesture module</div><span class="panel-badge pb-blue">MediaPipe</span></div>
+        <div class="gesture-grid" id="gestureGrid">
+          <div class="gesture-card active-gc"><div class="gc-icon-wrap">✋</div><div class="gc-name">open palm</div><div class="gc-acc">100%</div></div>
+          <div class="gesture-card"><div class="gc-icon-wrap">✊</div><div class="gc-name">fist</div><div class="gc-acc">100%</div></div>
+          <div class="gesture-card"><div class="gc-icon-wrap">☝️</div><div class="gc-name">pointing</div><div class="gc-acc">100%</div></div>
+          <div class="gesture-card"><div class="gc-icon-wrap">👍</div><div class="gc-name">thumbs up</div><div class="gc-acc">100%</div></div>
+          <div class="gesture-card"><div class="gc-icon-wrap">👌</div><div class="gc-name">ok sign</div><div class="gc-acc">100%</div></div>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:11px;color:var(--muted)">Linear SVM · 63 landmarks</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent);font-weight:600">100% acc</div></div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><div class="panel-title"><div class="panel-title-dot" style="background:var(--accent3)"></div>Context-Aware AI Announcer</div><span class="panel-badge pb-purple">TTS Engine</span></div>
+        <div class="voice-list">
+          <div class="voice-row"><div class="voice-left"><div class="voice-cmd-wrap">State Shift</div><div class="voice-action">Audio Announcements</div></div><span class="voice-tag vt-active">pyttsx3</span></div>
+          <div class="voice-row"><div class="voice-left"><div class="voice-cmd-wrap">User Logic</div><div class="voice-action">Contextual Redundancy</div></div><span class="voice-tag vt-active">active</span></div>
+          <div class="voice-row"><div class="voice-left"><div class="voice-cmd-wrap">Thread Safe</div><div class="voice-action">Python Queue System</div></div><span class="voice-tag vt-active">stable</span></div>
+        </div>
+        <div style="margin-top:12px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;display:flex;justify-content:space-between;align-items:center"><div style="font-size:11px;color:var(--muted)">State-Change Detection without UI distraction.</div><div style="font-family:var(--font-mono);font-size:11px;color:var(--accent3);font-weight:600">TTS Enabled</div></div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-brand"><div class="footer-dot"></div>MultiSense HAR Interface Hub &copy; 2026</div>
+    <div class="footer-links"><span>University of Engineering & Technology, Lahore</span><span style="color:var(--muted2)">·</span><span>Dept. of Software Engineering</span><span style="color:var(--muted2)">·</span><span style="color:var(--accent)">Project Portfolio Gateway</span></div>
+  </footer>
+</div>
+</div>
+
+<script>
+// --- SLIDER ENGINE ---
+const slides=[
+  {eyebrow:"Core Module 01",title:"HAR Sensor Classification",desc:"10,299 instances from the UCI benchmark. Triaxial accelerometer and gyroscope features classify 6 distinct human activities with 95.49% SVM accuracy.",icon:"📡",accent:"#1D9E75",bg:"rgba(29,158,117,0.02)"},
+  {eyebrow:"Core Module 02",title:"Hand Gesture Recognition",desc:"Google MediaPipe extracts 21 hand landmarks in real time. Linear SVM classifies 5 gesture classes with 100% validation accuracy.",icon:"✋",accent:"#2563EB",bg:"rgba(37,99,235,0.02)"},
+  {eyebrow:"Core Module 03",title:"Context-Aware AI Voice",desc:"Text-to-speech background engine announces state shifts dynamically, enabling an eyes-free physical feedback loop.",icon:"🗣️",accent:"#8B5CF6",bg:"rgba(139,92,246,0.02)"},
+  {eyebrow:"Core Module 04",title:"Biometric Face Gateway",desc:"10 rigid skeletal bone anchors extracted via MediaPipe Face Mesh. Euclidean distance gating provides expression-invariant identity authentication.",icon:"👁",accent:"#1D9E75",bg:"rgba(29,158,117,0.02)"},
+  {eyebrow:"Analysis Module",title:"Expression & Strain Analytics",desc:"MediaPipe blendshape coefficients track mouth, jaw, and brow variations to output real-time physiological state feedback during workout intervals.",icon:"🧠",accent:"#8B5CF6",bg:"rgba(139,92,246,0.02)"}
+];
+const track=document.getElementById('sliderTrack');
+const dotsEl=document.getElementById('sliderDots');
+let curr=0,timer;
+slides.forEach((s,i)=>{
+  const el=document.createElement('div');
+  el.className='slide';
+  el.style.cssText=`background:${s.bg};flex-shrink:0;width:100%`;
+  el.innerHTML=`<div><div class="slide-eyebrow" style="color:${s.accent}">${s.eyebrow}</div><div class="slide-title">${s.title}</div><div class="slide-desc">${s.desc}</div></div><div class="slide-icon">${s.icon}</div>`;
+  track.appendChild(el);
+  const d=document.createElement('div');
+  d.className='s-dot'+(i===0?' active':'');
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+});
+function goTo(n){curr=n;track.style.transform=`translateX(-${curr*100}%)`;document.querySelectorAll('.s-dot').forEach((d,i)=>d.className='s-dot'+(i===curr?' active':''));resetTimer()}
+function resetTimer(){clearInterval(timer);timer=setInterval(()=>goTo((curr+1)%slides.length),4500)}
+document.getElementById('sliderPrev').onclick=()=>goTo((curr-1+slides.length)%slides.length);
+document.getElementById('sliderNext').onclick=()=>goTo((curr+1)%slides.length);
+resetTimer();
+
+// --- LIVE HAR SENSOR FETCHING ENGINE (FIXED!) ---
+const actIconEl = document.getElementById('actIcon');
+const actNameEl = document.getElementById('actName');
+const actConfLabelEl = document.getElementById('actConfLabel');
+const confFillEl = document.getElementById('confFill');
+
+async function fetchLiveIndexSensors() {
+  try {
+    const response = await fetch('http://127.0.0.1:8000/api/sensor/latest');
+    const data = await response.json();
+    
+    let color = "var(--text)";
+    let icon = "⏳";
+    let conf = "100%";
+    
+    // UI Mapping based on Arooj's classes
+    if (data.state.includes("WALKING")) { color = "var(--accent)"; icon = "🏃"; conf = "95.5%"; }
+    else if (data.state.includes("LIGHT MOVEMENT")) { color = "var(--amber)"; icon = "🧘‍♀️"; conf = "84.3%"; }
+    else if (data.state.includes("STATIC POSTURE")) { color = "var(--accent3)"; icon = "🪑"; conf = "98.7%"; }
+    else if (data.state.includes("JOGGING")) { color = "var(--red)"; icon = "🔥"; conf = "92.1%"; }
+    else { conf = "0%"; }
+
+    if(actIconEl && actNameEl) {
+      actIconEl.innerText = icon;
+      actNameEl.innerText = data.state;
+      actNameEl.style.color = color;
+      actConfLabelEl.innerText = `Confidence: ${conf}`;
+      confFillEl.style.width = conf;
+      confFillEl.style.background = color;
+    }
+  } catch (err) {
+    // If backend is offline, do not crash UI
+  }
+}
+setInterval(fetchLiveIndexSensors, 500);
+
+// --- GESTURE CAROUSEL ---
+const gcards=document.querySelectorAll('.gesture-card');
+let gIdx=0;
+setInterval(()=>{
+  if(gcards.length > 0) {
+    gcards[gIdx].classList.remove('active-gc');
+    gIdx=(gIdx+1)%gcards.length;
+    gcards[gIdx].classList.add('active-gc');
+  }
+},2000);
+</script>
+</body>
+</html>

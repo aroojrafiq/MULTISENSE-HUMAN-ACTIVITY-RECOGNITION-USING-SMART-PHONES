@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiSense HAR - Identity Gateway</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    body { background: #F8FAFC; font-family: 'DM Sans', sans-serif; }
+    .auth-card { background: white; border: 1px solid #E2E8F0; border-radius: 16px; width: 100%; max-width: 900px; display: flex; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.03); }
+    .cam-section { flex: 1.2; background: #000; position: relative; min-height: 400px; border-right: 1px solid #E2E8F0; }
+    .cam-video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+    .cam-overlay { position: absolute; inset: 40px; border: 3px solid #1F85DE; border-radius: 50%; pointer-events: none; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-5">
+
+  <div class="auth-card">
+    <div class="cam-section">
+      <video id="webcam-login" class="cam-video" autoplay playsinline></video>
+      <div class="cam-overlay"></div>
+    </div>
+
+    <div class="flex-1 p-10 flex flex-col justify-center">
+      <h2 class="text-xl font-black uppercase tracking-tight text-[#0F172A] mb-1" style="font-family: 'Syne', sans-serif;">🔓 Login Access</h2>
+      <p class="text-xs text-[#64748B] mb-8">Verify skeletal face prints to unlock your portal</p>
+
+      <div class="space-y-4 mb-8">
+        <div>
+          <label class="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Email</label>
+          <input type="email" id="login-email" placeholder="name@uetlahore.edu.pk" class="w-full text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-3 outline-none focus:border-[#1F85DE] transition font-medium">
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold text-[#64748B] uppercase mb-1">Password</label>
+          <input type="password" id="login-password" placeholder="••••••••••••" class="w-full text-sm bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-4 py-3 outline-none focus:border-[#1F85DE] transition font-medium">
+        </div>
+      </div>
+
+      <button id="login-submit-btn" class="w-full bg-[#1F85DE] hover:bg-[#0C447C] text-white font-bold text-xs uppercase tracking-widest py-3.5 rounded-xl transition shadow-md cursor-pointer">
+        Verify Biometric Access ➔
+      </button>
+
+      <div id="status-console" class="mt-4 text-center text-[11px] font-bold hidden rounded-xl py-3 px-4 border leading-relaxed"></div>
+
+      <a href="/index.html" class="mt-6 text-center block text-xs font-bold text-[#64748B] hover:text-[#0F172A] underline underline-offset-4 transition">⬅ Back to Public Terminal</a>
+    </div>
+  </div>
+
+  <script>
+    const video = document.getElementById('webcam-login');
+    const consoleLog = document.getElementById('status-console');
+    
+    // Boot Camera
+    navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } }).then(s => video.srcObject = s).catch(err => {
+      consoleLog.className = "mt-4 text-center text-[11px] font-bold rounded-xl py-3 px-4 border bg-red-50 text-red-700 border-red-200";
+      consoleLog.innerText = "⚠️ Camera access blocked. Please allow permissions.";
+      consoleLog.classList.remove('hidden');
+    });
+
+    document.getElementById('login-submit-btn').addEventListener('click', async () => {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value.trim();
+      
+      if (!email || !password) {
+        consoleLog.className = "mt-4 text-center text-[11px] font-bold rounded-xl py-3 px-4 border bg-red-50 text-red-700 border-red-200";
+        consoleLog.innerText = "⚠️ Please fill out all input fields first.";
+        consoleLog.classList.remove('hidden');
+        return;
+      }
+
+      consoleLog.className = "mt-4 text-center text-[11px] font-bold rounded-xl py-3 px-4 border bg-amber-50 text-amber-700 border-amber-200 animate-pulse";
+      consoleLog.innerText = "🔍 Matching skeletal signature...";
+      consoleLog.classList.remove('hidden');
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 640; canvas.height = 480;
+      canvas.getContext('2d').drawImage(video, 0, 0, 640, 480);
+      const b64 = canvas.toDataURL('image/jpeg');
+
+      try {
+        const res = await fetch('http://127.0.0.1:8000/api/login/face-auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, image_base64: b64 })
+        });
+        
+        // Extract the EXACT error generated by your app.py file
+        const data = await res.json().catch(() => ({}));
+
+        if (res.ok) {
+          consoleLog.className = "mt-4 text-center text-[11px] font-bold rounded-xl py-3 px-4 border bg-green-50 text-green-700 border-green-200";
+          consoleLog.innerText = "🔓 Access Granted! Redirecting...";
+          sessionStorage.setItem("active_user_email", email);
+          setTimeout(() => { window.location.href = '/dashboard.html'; }, 1500);
+        } else {
+          // If response is not ok (e.g. 401 or 404), throw the detailed backend message
+          throw new Error(data.detail || "Identity mismatch or credentials invalid.");
+        }
+      } catch (err) {
+        consoleLog.className = "mt-4 text-center text-[11px] font-bold rounded-xl py-3 px-4 border bg-red-50 text-red-700 border-red-200";
+        
+        // INTERCEPT THE FAILED TO FETCH ERROR EXPLICITLY
+        if (err.message.includes("Failed to fetch")) {
+          consoleLog.innerText = "❌ Server Offline: Please ensure 'python app.py' is running in your terminal!";
+        } else {
+          consoleLog.innerText = `❌ ${err.message}`;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

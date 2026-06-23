@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiSense HAR - Active Workout Room</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+  <style> body { background: #F8FAFC; font-family: 'DM Sans', sans-serif; } </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-8">
+
+  <header class="w-full max-w-7xl bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm flex items-center justify-between mb-8">
+    <div>
+      <div class="flex items-center space-x-3 mb-1">
+        <div class="w-3 h-3 bg-red-500 rounded-full animate-pulse"></div>
+        <span class="text-[10px] font-bold text-red-500 uppercase tracking-widest">Live Session Active</span>
+      </div>
+      <h1 id="workout-routine-header" class="text-2xl font-black uppercase text-[#0F172A]" style="font-family: 'Syne', sans-serif;">Loading Routine...</h1>
+    </div>
+    <button id="btn-complete-workout" class="bg-[#0F172A] hover:bg-[#1E293B] text-white font-bold text-xs uppercase tracking-widest px-8 py-4 rounded-xl shadow-md transition cursor-pointer">
+      Finish Session ➔
+    </button>
+  </header>
+
+  <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+    
+    <div class="lg:col-span-8 bg-[#0F172A] border-4 border-[#1E293B] rounded-2xl shadow-xl overflow-hidden relative min-h-[450px]">
+      <iframe id="youtube-embed-player" class="w-full h-full absolute inset-0" src="" title="Workout player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+    </div>
+
+    <div class="lg:col-span-4 flex flex-col gap-6">
+      
+      <div class="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-sm flex flex-col justify-between relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[4px] bg-[#2563EB]"></div>
+        <h4 class="text-xs font-bold tracking-wider text-[#64748B] uppercase mb-4">📲 Smartphone Telemetry Log</h4>
+        
+        <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 mb-4">
+          <div class="flex justify-between items-center mb-2">
+            <span class="text-[10px] font-bold text-[#64748B] uppercase">Current State</span>
+            <span id="sensor-state" class="text-xs font-black text-[#2563EB]">CONNECTING...</span>
+          </div>
+          <div class="flex justify-between items-center">
+            <span class="text-[10px] font-bold text-[#64748B] uppercase">Vector Magnitude</span>
+            <span id="sensor-mag" class="text-lg font-black text-[#0F172A]" style="font-family: 'JetBrains Mono', monospace;">0.00</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center" style="font-family: 'JetBrains Mono', monospace;">
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-2"><span class="block text-[9px] text-gray-500 font-sans uppercase mb-1">X-Axis</span><span id="sensor-x" class="text-xs font-bold text-gray-800">0.00</span></div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-2"><span class="block text-[9px] text-gray-500 font-sans uppercase mb-1">Y-Axis</span><span id="sensor-y" class="text-xs font-bold text-gray-800">0.00</span></div>
+          <div class="bg-gray-50 border border-gray-200 rounded-lg p-2"><span class="block text-[9px] text-gray-500 font-sans uppercase mb-1">Z-Axis</span><span id="sensor-z" class="text-xs font-bold text-gray-800">0.00</span></div>
+        </div>
+      </div>
+<div class="bg-white rounded-2xl p-6 border border-[#E2E8F0] shadow-sm flex flex-col relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[4px] bg-[#8B5CF6]"></div>
+        
+        <div class="flex justify-between items-center mb-4">
+          <h4 class="text-xs font-bold tracking-wider text-[#64748B] uppercase">🖐️ Optical Gesture Control</h4>
+          <span id="gesture-badge" class="text-[10px] font-black px-3 py-1 rounded-full bg-gray-100 text-gray-500 tracking-widest">STANDBY</span>
+        </div>
+        
+        <div class="w-full aspect-video bg-black rounded-xl overflow-hidden relative shadow-inner border-2 border-[#1E293B]">
+          <video id="hidden-gesture-cam" class="hidden" autoplay playsinline></video>
+          <img id="gesture-display" class="w-full h-full object-cover hidden" src="" alt="AI Processed Frame">
+          
+          <div id="gesture-spinner" class="absolute inset-0 flex items-center justify-center bg-black/50 text-[10px] font-mono font-bold text-white tracking-widest animate-pulse">Initializing Lens...</div>
+        </div>
+        
+        <div class="mt-4 grid grid-cols-5 gap-2 text-center" id="gesture-guide">
+          <div title="Play" class="text-[11px] font-bold bg-[#E1F5EE] text-[#0F6E56] py-1.5 rounded flex flex-col items-center"><span>👍</span><span>Play</span></div>
+          <div title="Pause" class="text-[11px] font-bold bg-[#FEE2E2] text-[#991B1B] py-1.5 rounded flex flex-col items-center"><span>🖐️</span><span>Pause</span></div>
+          <div title="Mute" class="text-[11px] font-bold bg-[#FEF3C7] text-[#92400E] py-1.5 rounded flex flex-col items-center"><span>✊</span><span>Mute</span></div>
+          <div title="Skip" class="text-[11px] font-bold bg-[#E0F2FE] text-[#075985] py-1.5 rounded flex flex-col items-center"><span>☝️</span><span>Skip</span></div>
+          <div title="Reset" class="text-[11px] font-bold bg-[#F3F4F6] text-[#374151] py-1.5 rounded flex flex-col items-center"><span>👌</span><span>Reset</span></div>
+        </div>
+      </div>
+      <div class="bg-white border border-[#E2E8F0] p-6 rounded-2xl shadow-sm flex-1 relative overflow-hidden">
+        <div class="absolute top-0 left-0 right-0 h-[4px] bg-[#1D9E75]"></div>
+        <h4 class="text-xs font-bold tracking-wider text-[#64748B] uppercase mb-4">👑 AI Model Architecture Justification</h4>
+        
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#0F172A]">Algorithm Selected</span>
+            <span class="bg-[#E1F5EE] text-[#0F6E56] font-bold text-[10px] uppercase px-2.5 py-1 rounded border border-[#5DCAA5]">SVM (RBF Kernel)</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#0F172A]">Macro F1-Score</span>
+            <span class="text-sm font-black text-[#1D9E75]">95.40%</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-[#0F172A]">Input Vectors</span>
+            <span class="text-sm font-black text-[#64748B]">561 UCI Features</span>
+          </div>
+        </div>
+        
+        <div class="mt-5 pt-4 border-t border-[#F1F5F9]">
+          <p class="text-[11px] text-[#64748B] leading-relaxed font-medium">
+            <strong>Viva Defense:</strong> Support Vector Machine with C=10.0 was selected as the champion model. While Naive Bayes struggled with multi-collinearity (77%), the SVM's non-linear hyperplane mapped overlapping kinetics (SITTING vs STANDING) flawlessly, achieving a 1.00 F1-Score on LAYING postures.
+          </p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <script type="module" src="/src/workout.js"></script>
+</body>
+</html>

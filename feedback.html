@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiSense HAR - Post-Workout Journal</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style> body { background: #F8FAFC; font-family: 'DM Sans', sans-serif; } </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-center p-8">
+
+  <div class="w-full max-w-5xl bg-white border border-[#E2E8F0] rounded-3xl shadow-xl overflow-hidden flex flex-col md:flex-row">
+    
+    <div class="md:w-1/2 bg-[#0F172A] p-8 relative flex flex-col justify-center">
+      <h2 class="text-white text-xl font-bold mb-4 uppercase tracking-widest text-center">Physical Strain Radar</h2>
+      
+      <div class="w-full aspect-square bg-black rounded-2xl border-4 border-[#1E293B] overflow-hidden relative shadow-inner">
+        <video id="feedback-cam" class="hidden" autoplay playsinline></video>
+        <img id="feedback-display" class="w-full h-full object-cover hidden" src="" alt="Strain Radar">
+        <div id="feedback-spinner" class="absolute inset-0 flex items-center justify-center text-white text-xs font-bold animate-pulse">Initializing Biometrics...</div>
+      </div>
+
+      <div class="mt-6 flex justify-center space-x-2">
+        <span id="mood-badge" class="px-4 py-2 bg-[#1E293B] text-white rounded-full font-black text-xs tracking-widest shadow-md">SCANNING...</span>
+      </div>
+    </div>
+
+    <div class="md:w-1/2 p-10 flex flex-col justify-between">
+      <div>
+        <h1 class="text-3xl font-black text-[#0F172A] mb-2" style="font-family: 'Syne', sans-serif;">Session Complete</h1>
+        <p class="text-[#64748B] text-sm font-medium mb-6">Great job today! Let the camera scan your physical strain, and log any notes below.</p>
+        
+        <textarea id="journal-text" rows="8" class="w-full bg-[#F8FAFC] border-2 border-[#E2E8F0] rounded-xl p-4 text-[#0F172A] focus:border-[#2563EB] focus:ring-0 transition resize-none font-medium shadow-inner" placeholder="E.g., I feel great, but the squats made my knees sore..."></textarea>
+      </div>
+
+      <div class="mt-8 flex justify-end">
+        <button id="btn-save-exit" class="bg-[#2563EB] hover:bg-[#1D4ED8] text-white font-bold text-sm uppercase tracking-widest px-8 py-4 rounded-xl shadow-md transition cursor-pointer">
+          Save Log & Logout ➔
+        </button>
+      </div>
+    </div>
+
+      
+
+  </div>
+
+  <script type="module" src="/src/feedback.js"></script>
+</body>
+</html>

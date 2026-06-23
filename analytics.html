@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiSense HAR - Research Analytics</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style> body { background: #0F172A; font-family: 'DM Sans', sans-serif; color: white; } </style>
+</head>
+<body class="min-h-screen p-8 flex flex-col items-center">
+
+  <header class="w-full max-w-7xl flex justify-between items-center mb-8 border-b border-[#1E293B] pb-6">
+    <div>
+      <h1 class="text-3xl font-black text-white" style="font-family: 'Syne', sans-serif;">Deep Analytics Matrix</h1>
+      <p class="text-[#64748B] text-sm mt-1 tracking-widest uppercase font-bold">Interactive Research Findings & Topologies</p>
+    </div>
+    <button onclick="window.location.href='/dashboard.html'" class="bg-[#1E293B] hover:bg-[#334155] text-white px-6 py-3 rounded-xl font-bold tracking-widest text-xs uppercase transition">
+      ➔ Return to Hub
+    </button>
+  </header>
+
+  <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8">
+    
+    <div class="bg-[#1E293B] border border-[#334155] p-6 rounded-2xl shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 to-purple-500"></div>
+      <h3 class="text-lg font-bold text-white mb-2">Algorithm Comparison Topology</h3>
+      <p class="text-xs text-[#94A3B8] mb-6">Interactive Radar Mapping of Precision, Recall, F1, and Accuracy across all tested models.</p>
+      <div id="radar-chart" class="w-full h-[350px]"></div>
+    </div>
+
+    <div class="bg-[#1E293B] border border-[#334155] p-6 rounded-2xl shadow-2xl relative overflow-hidden">
+      <div class="absolute top-0 left-0 w-full h-1 bg-[#1D9E75]"></div>
+      <h3 class="text-lg font-bold text-white mb-2">Champion Model: SVM Confusion Matrix</h3>
+      <p class="text-xs text-[#94A3B8] mb-6">Hover to view prediction distribution. Notice the perfect isolation of the LAYING (537) class.</p>
+      <div id="heatmap-chart" class="w-full h-[350px]"></div>
+    </div>
+
+  </main>
+
+  <script type="module" src="/src/analytics.js"></script>
+</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MultiSense HAR - Member Console</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    body { background: #F8FAFC; font-family: 'DM Sans', sans-serif; }
+    h1, h2, h3, h4 { font-family: 'Syne', sans-serif; }
+    .glass-card { background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(10px); border: 1px solid #E2E8F0; box-shadow: 0 10px 30px rgba(0,0,0,0.05); }
+    .cam-frame { transform: scaleX(-1); }
+  </style>
+</head>
+<body class="text-[#0F172A] antialiased min-h-screen flex">
+
+  <aside class="w-64 bg-white border-r border-[#E2E8F0] flex flex-col justify-between fixed h-screen z-40 shadow-sm shrink-0">
+    <div>
+      <div class="px-6 py-6 border-b border-[#E2E8F0] flex items-center space-x-3">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-[#1D9E75] to-[#2563EB] flex items-center justify-center text-white font-bold">M</div>
+        <div>
+          <h2 class="text-sm font-black uppercase tracking-tight">MultiSense</h2>
+          <p class="text-[10px] text-[#1D9E75] font-bold uppercase tracking-wider">Member Portal</p>
+        </div>
+      </div>
+      <nav class="space-y-1 px-3 mt-6">
+        <div class="flex items-center space-x-3 px-3 py-2.5 text-sm bg-[#E1F5EE] text-[#0F6E56] font-bold rounded-xl border border-[#1D9E75]/20 cursor-pointer">
+          <span>⊞</span> <span>Dashboard Home</span>
+        </div>
+      </nav>
+    </div>
+  </aside>
+
+  <div class="ml-64 flex-1 flex flex-col min-h-screen relative">
+    
+    <header class="h-20 bg-white border-b border-[#E2E8F0] sticky top-0 z-30 flex items-center justify-between px-8 shadow-sm bg-opacity-90 backdrop-blur-md">
+      <div class="text-xs font-bold uppercase tracking-wider text-[#64748B]">Workspace / <span class="text-[#0F172A]">Training Console</span></div>
+      <div class="flex items-center space-x-4">
+        <span id="user-display-email" class="text-xs font-bold text-[#334155] bg-[#F1F5F9] px-3 py-1.5 rounded-lg border border-[#E2E8F0]">Loading...</span>
+        <button id="btn-logout" class="text-[11px] font-bold text-red-500 hover:text-red-700 uppercase tracking-wider transition cursor-pointer">Log Out</button>
+      </div>
+    </header>
+
+    <div id="setup-wizard" class="absolute inset-0 z-20 flex items-center justify-center p-8 bg-[#F8FAFC]">
+      <div class="glass-card w-full max-w-2xl rounded-2xl overflow-hidden flex flex-col">
+        
+        <div class="bg-[#0F172A] p-6 text-center">
+          <h2 class="text-2xl font-black text-white tracking-tight">AI Calibration Required</h2>
+          <p class="text-sm text-[#94A3B8] mt-2 max-w-lg mx-auto">To prescribe the safest and most accurate exercise routine, we need to detect your demographic profile and check your hygiene compliance.</p>
+        </div>
+
+        <div class="p-8 flex flex-col items-center">
+          <div class="w-full max-w-md aspect-video bg-black rounded-xl overflow-hidden border-4 border-[#E2E8F0] relative shadow-inner mb-6">
+            <video id="wizard-webcam" class="w-full h-full object-cover cam-frame" autoplay playsinline></video>
+            <img id="wizard-snapshot" class="w-full h-full object-cover hidden" src="" alt="AI Processed Frame">
+            <div id="wizard-reticle" class="absolute inset-0 border-2 border-dashed border-[#1D9E75]/50 rounded-full m-6 pointer-events-none transition-all"></div>
+          </div>
+
+          <div id="state-ready" class="w-full text-center">
+            <button id="btn-scan" class="bg-[#1F85DE] hover:bg-[#0C447C] text-white font-bold text-sm uppercase tracking-wider px-8 py-3.5 rounded-xl shadow-md transition transform active:scale-95 cursor-pointer">
+              📸 Take Profile Snapshot
+            </button>
+            <p class="text-[11px] text-[#64748B] mt-3">Please look directly at the camera and ensure good lighting.</p>
+          </div>
+
+          <div id="state-loading" class="w-full text-center hidden">
+            <div class="inline-block animate-spin w-6 h-6 border-4 border-[#1D9E75] border-t-transparent rounded-full mb-2"></div>
+            <p class="text-xs font-bold text-[#1D9E75] uppercase tracking-wider">Processing Neural Networks...</p>
+          </div>
+
+          <div id="state-results" class="w-full hidden flex flex-col items-center">
+            <div class="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-4 w-full mb-5 flex justify-around shadow-sm text-center">
+              <div><p class="text-[10px] font-bold text-[#64748B] uppercase">Gender</p><p id="res-gender" class="font-black text-lg text-[#0F172A]">--</p></div>
+              <div><p class="text-[10px] font-bold text-[#64748B] uppercase">Age Group</p><p id="res-age" class="font-black text-lg text-[#0F172A]">--</p></div>
+              <div><p class="text-[10px] font-bold text-[#64748B] uppercase">Hygiene Mask</p><p id="res-mask" class="font-black text-lg text-[#0F172A]">--</p></div>
+            </div>
+            
+            <div class="flex space-x-4 w-full">
+              <button id="btn-retry" class="flex-1 bg-white border-2 border-[#E2E8F0] hover:bg-red-50 hover:border-red-200 text-[#475569] hover:text-red-600 font-bold text-xs uppercase tracking-wider py-3 rounded-xl transition cursor-pointer">
+                🔄 AI Got it wrong? Retry
+              </button>
+              <button id="btn-confirm" class="flex-1 bg-[#1D9E75] hover:bg-[#0F6E56] text-white font-bold text-xs uppercase tracking-wider py-3 rounded-xl shadow-md transition cursor-pointer">
+                ✅ Confirm Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <main id="main-dashboard" class="p-8 flex-1 hidden flex-col space-y-8 bg-[#F8FAFC]">
+      
+      <div class="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm flex items-center justify-between">
+        <div>
+          <h2 class="text-xl font-black text-[#0F172A]">Training Dashboard Active</h2>
+          <p class="text-xs text-[#64748B] mt-1">Your calibration is complete. AI systems are armed.</p>
+        </div>
+        <div class="bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2 rounded-xl text-right">
+          <p class="text-[10px] font-bold text-[#1E40AF] uppercase tracking-wider mb-0.5">Verified Profile</p>
+          <p id="dash-profile-chip" class="text-xs font-mono font-bold text-[#0F172A]">Loading...</p>
+        </div>
+      </div>
+
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="bg-white border border-[#E2E8F0] p-5 rounded-2xl shadow-sm flex flex-col items-center">
+          <h4 class="text-xs font-bold tracking-wider text-[#64748B] uppercase self-start mb-3">📍 Sub-System 01: Offline Texture Compliance Gateway</h4>
+          <div class="w-full aspect-video bg-gray-100 rounded-xl overflow-hidden border border-[#CBD5E1] relative shadow-inner">
+            <img id="render-stream-mask" src="" alt="Live Feed" class="w-full h-full object-cover scale-x-[-1] hidden">
+            <div id="fallback-spinner-1" class="absolute inset-0 flex items-center justify-center text-xs font-mono font-bold text-[#94A3B8] animate-pulse">Initializing Texture Processing Matrix...</div>
+          </div>
+        </div>
+        <div class="bg-white border border-[#E2E8F0] p-5 rounded-2xl shadow-sm flex flex-col items-center">
+          <h4 class="text-xs font-bold tracking-wider text-[#64748B] uppercase self-start mb-3">📍 Sub-System 02: Caffe CNN Deep Demographic Profiler</h4>
+          <div class="w-full aspect-video bg-gray-100 rounded-xl overflow-hidden border border-[#CBD5E1] relative shadow-inner">
+            <img id="render-stream-demo" src="" alt="Live Feed" class="w-full h-full object-cover scale-x-[-1] hidden">
+            <div id="fallback-spinner-2" class="absolute inset-0 flex items-center justify-center text-xs font-mono font-bold text-[#94A3B8] animate-pulse">Loading Deep Network Weights...</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-3 gap-4">
+        <div class="bg-white border border-[#E2E8F0] px-4 py-3 rounded-xl flex items-center justify-between shadow-sm">
+          <span class="text-[10px] font-bold text-[#64748B] uppercase">Stream Latency</span>
+          <span id="stat-latency" class="text-xs font-mono font-bold text-[#1D9E75]">0ms</span>
+        </div>
+        <div class="bg-white border border-[#E2E8F0] px-4 py-3 rounded-xl flex items-center justify-between shadow-sm">
+          <span class="text-[10px] font-bold text-[#64748B] uppercase">Stream Status</span>
+          <span id="stat-status" class="text-xs font-mono font-bold text-[#2563EB]">ACTIVE</span>
+        </div>
+        <div class="bg-white border border-[#E2E8F0] px-4 py-3 rounded-xl flex items-center justify-between shadow-sm">
+          <span class="text-[10px] font-bold text-[#64748B] uppercase">Inference Engine</span>
+          <span id="stat-engine" class="text-xs font-mono font-bold text-[#8B5CF6]">CNN CAFFE v2</span>
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch mt-4">
+        
+        <div class="lg:col-span-7 bg-white border border-[#E2E8F0] rounded-2xl p-8 shadow-sm flex flex-col justify-between relative overflow-hidden">
+          <div class="absolute top-0 left-0 bottom-0 w-[5px] bg-[#1D9E75]"></div>
+          
+          <div class="space-y-4">
+            <div class="flex items-center space-x-3">
+              <span class="bg-[#E1F5EE] text-[#0F6E56] font-bold text-[10px] uppercase px-3 py-1.5 rounded-full border border-[#5DCAA5]">AI Routine Prescribed</span>
+            </div>
+            
+            <h3 id="prescription-title" class="text-2xl font-black text-[#0F172A] tracking-tight leading-snug">
+              Waiting for Calibration...
+            </h3>
+            
+            <p id="prescription-desc" class="text-sm text-[#64748B] leading-relaxed max-w-xl">
+              Complete the setup wizard to generate your tailored physiological training metrics.
+            </p>
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-[#F1F5F9] flex justify-between items-center">
+            <div class="flex items-center space-x-2 text-[#94A3B8]">
+              <span class="text-lg">⏱️</span>
+              <span class="text-xs font-bold uppercase tracking-wider">Est. Time: 15 Mins</span>
+            </div>
+            <button id="btn-enter-workout" class="bg-[#1D9E75] hover:bg-[#0F6E56] text-white font-bold text-xs uppercase tracking-widest px-8 py-3.5 rounded-xl shadow-md transition transform active:scale-95 cursor-pointer">
+              Launch Workout Room ➔
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 bg-[#0F172A] rounded-2xl border border-[#1E293B] shadow-xl overflow-hidden relative min-h-[250px] flex items-center justify-center p-2">
+          <iframe id="prescription-video" class="w-full h-full rounded-xl" src="" title="Workout player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <script type="module" src="/src/dashboard.js"></script>
+</body>
+</html>
